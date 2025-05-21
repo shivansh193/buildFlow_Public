@@ -2,11 +2,9 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useTheme } from 'next-themes';
 
 export default function Navbar() {
   const [mounted, setMounted] = useState(false);
-  const { theme, setTheme } = useTheme();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -27,7 +25,7 @@ export default function Navbar() {
       animate={{ y: 0 }}
       className={`fixed w-full z-50 transition-all duration-300 ${
         isScrolled
-          ? 'bg-zinc-950/80 backdrop-blur-lg border-b border-zinc-800/50'
+          ? 'bg-background/80 backdrop-blur-lg border-b border-border/50'
           : 'bg-transparent'
       }`}
     >
@@ -55,7 +53,7 @@ export default function Navbar() {
                 <a
                   key={item}
                   href={`#${item.toLowerCase()}`}
-                  className="text-zinc-400 hover:text-emerald-400 transition-colors"
+                  className="text-muted-foreground hover:text-primary transition-colors"
                 >
                   {item}
                 </a>
@@ -68,12 +66,6 @@ export default function Navbar() {
               transition={{ duration: 0.5, delay: 0.3 }}
               className="flex items-center space-x-4"
             >
-              <button
-                onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-                className="p-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800/50 transition-colors"
-              >
-                {theme === 'dark' ? '🌞' : '🌙'}
-              </button>
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
@@ -83,7 +75,7 @@ export default function Navbar() {
               </motion.button>
               <button
                 onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                className="md:hidden p-2 text-zinc-400 hover:text-white transition-colors"
+                className="md:hidden p-2 text-muted-foreground hover:text-foreground transition-colors"
               >
                 {isMobileMenuOpen ? '✕' : '☰'}
               </button>
@@ -99,7 +91,7 @@ export default function Navbar() {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden bg-zinc-950/95 backdrop-blur-lg border-t border-zinc-800/50"
+            className="md:hidden bg-background/95 backdrop-blur-lg border-t border-border/50"
           >
             <div className="container mx-auto px-4 py-4">
               <div className="flex flex-col space-y-4">
@@ -108,7 +100,7 @@ export default function Navbar() {
                     key={item}
                     href={`#${item.toLowerCase()}`}
                     onClick={() => setIsMobileMenuOpen(false)}
-                    className="text-zinc-400 hover:text-emerald-400 transition-colors py-2"
+                    className="text-muted-foreground hover:text-primary transition-colors py-2"
                   >
                     {item}
                   </a>
