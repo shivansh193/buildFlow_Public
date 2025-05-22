@@ -9,14 +9,14 @@ import { getDatabase } from "firebase/database";
 
 // Your Firebase configuration
 const firebaseConfig = {
-    apiKey: "AIzaSyCYQN5ZDa1-vuK0X0q-x0B-InfOBkr5Rzg",
-    authDomain: "buildflow-cf9b2.firebaseapp.com",
-    projectId: "buildflow-cf9b2",
-    storageBucket: "buildflow-cf9b2.firebasestorage.app",
-    messagingSenderId: "162369299123",
-    appId: "1:162369299123:web:7076293e6375fc586406c6",
-    measurementId: "G-45BYENN8X3"
-  };
+  apiKey: "AIzaSyAkZGF-j7P-GIRW50yOKPs6iyogCRugcvg",
+  authDomain: "product-roadmap-a57fa.firebaseapp.com",
+  projectId: "product-roadmap-a57fa",
+  storageBucket: "product-roadmap-a57fa.firebasestorage.app",
+  messagingSenderId: "736314893259",
+  appId: "1:736314893259:web:d56794e3198ae020350c4e",
+  measurementId: "G-Z5CEV33NVB"
+};
 
 // Prevent re-initialization in Next.js dev mode
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
