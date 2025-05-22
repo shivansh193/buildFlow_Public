@@ -8,7 +8,7 @@ import { getAuth } from "firebase/auth";
 import { getDatabase } from "firebase/database";
 
 // Your Firebase configuration
-const firebaseConfig = {
+export const firebaseConfig = {
     apiKey: "AIzaSyCYQN5ZDa1-vuK0X0q-x0B-InfOBkr5Rzg",
     authDomain: "buildflow-cf9b2.firebaseapp.com",
     projectId: "buildflow-cf9b2",

@@ -1,8 +1,41 @@
 import { Card } from "@/app/components/ui/card";
 import { Button } from "@/app/components/ui/button";
 import { ScrollArea } from "@/app/components/ui/scroll-area";
-
+import { useState } from "react";
+import { useEffect } from "react";
+import { User, onAuthStateChanged } from "firebase/auth";
+import { auth } from "@/lib/firebase";
+import { useRouter } from "next/navigation";
+import { doc, getDoc } from "firebase/firestore";
+import { db } from "@/lib/firebase";
 export default function DashboardPage() {
+    const router=useRouter();
+    const [user, setUser] = useState<User | null>(null);
+    const [projects, setProjects] = useState<any[]>([]);
+    useEffect(() => {
+        const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+          setUser(firebaseUser);
+          if (firebaseUser) {
+            const userRef = doc(db, 'projects', firebaseUser.uid);
+            const docSnap = await getDoc(userRef);
+            if (docSnap.exists()) {
+              const userData = docSnap.data();
+              console.log(userData);
+              setProjects(userData.projects);
+            }
+          }
+        });
+      
+        return () => unsubscribe();
+      }, []);
+      
+      
+
+  if (!user) {
+    router.push('/auth');
+  }
+  
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-background p-6 space-y-6">
       {/* Header */}
@@ -11,7 +44,7 @@ export default function DashboardPage() {
           <h1 className="text-2xl font-semibold text-foreground/90">Dashboard</h1>
           <p className="text-sm text-muted-foreground/70">Welcome back! Here's your project overview.</p>
         </div>
-        <Button className="rounded-xl bg-primary/90 hover:bg-primary shadow-sm">
+        <Button className="rounded-xl bg-primary/90 hover:bg-primary shadow-sm" onClick={()=>router.push('/chat')}>
           New Project
         </Button>
       </div>
