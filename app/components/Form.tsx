@@ -238,7 +238,6 @@ const AuthForm = () => {
       setIsAuthenticated(true);
   
       setLoading(false);
-      router.push('/dashboard');
       // Optionally proceed to next steps, e.g., profile setup
     } catch (error) {
       setLoading(false);
@@ -271,19 +270,13 @@ const AuthForm = () => {
         goals: formData.goals,
         interests: formData.interests,
         createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
+        updatedAt: new Date().toISOString(),
+        projects:[]
       };
       
       // Uncomment when you have Firebase configured
-      await setDoc(doc(db, 'users', user.uid), profileData);
-      
-      // For demo purposes
-      setTimeout(() => {
-        setLoading(false);
-        console.log('Profile saved:', profileData);
-        alert('Profile setup complete! Welcome to BuildFlow!');
-        // Redirect to main dashboard
-      }, 1000);
+      await setDoc(doc(db, 'users', user.uid), profileData, { merge: true });
+      setLoading(false);
       
     } catch (error) {
       setLoading(false);
