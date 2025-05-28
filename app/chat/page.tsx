@@ -450,7 +450,7 @@ export default function ChatPage() {
           <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-primary/20 to-primary/40 animate-pulse flex items-center justify-center">
             <div className="h-6 w-6 rounded-lg bg-primary/80" />
           </div>
-          <div className="font-semibold text-foreground/90">Brainstorm Hub</div>
+          <div className="font-semibold text-foreground/90">BuildFlow</div>
         </div>
         <div className="space-y-2.5">
           <div className="text-sm font-medium text-muted-foreground/80">Brainstorming Tips</div>
