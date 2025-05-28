@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-
+import { useRouter } from 'next/navigation';
 const floatingAnimation = {
   initial: { y: 0 },
   animate: {
@@ -15,6 +15,7 @@ const floatingAnimation = {
 };
 
 export default function Hero() {
+  const Router=useRouter()
   return (
     <section className="relative min-h-[90vh] flex items-center justify-center bg-zinc-950 overflow-hidden">
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#4f4f4f2e_1px,transparent_1px),linear-gradient(to_bottom,#4f4f4f2e_1px,transparent_1px)] bg-[size:14px_24px]" />
@@ -77,6 +78,7 @@ export default function Hero() {
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               className="bg-gradient-to-r from-emerald-500 to-blue-500 hover:from-emerald-600 hover:to-blue-600 text-white font-semibold py-4 px-8 rounded-lg text-lg transition-all duration-200 shadow-lg hover:shadow-xl"
+              onClick={()=>Router.push('/auth')}
             >
               Let&apos;s Start Building →
             </motion.button>

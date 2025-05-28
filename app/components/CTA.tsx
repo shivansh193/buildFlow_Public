@@ -1,10 +1,13 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import { useRouter } from 'next/navigation';
 
 export default function CTA() {
+  const router = useRouter();
+
   return (
-    <section className="py-24 bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-900">
+    <section className="py-24 bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-900 relative">
       <div className="container mx-auto px-4">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -23,6 +26,7 @@ export default function CTA() {
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             className="bg-emerald-500 hover:bg-emerald-600 text-white font-semibold py-4 px-8 rounded-lg text-lg transition-colors duration-200"
+            onClick={() => router.push('/auth')}
           >
             Start Building – It&apos;s Free
           </motion.button>
@@ -36,4 +40,4 @@ export default function CTA() {
       </div>
     </section>
   );
-} 
+}
