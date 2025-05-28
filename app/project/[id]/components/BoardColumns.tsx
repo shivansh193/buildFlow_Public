@@ -1,6 +1,7 @@
 // app/project/[id]/components/BoardColumn.tsx
 "use client";
 
+import React from 'react'; // It's good practice to import React when using JSX/hooks
 import { ProjectData, Task } from "../page"; // Adjust path
 import { TaskCard } from "./TaskCard";
 import { useDrop } from 'react-dnd';
@@ -39,7 +40,13 @@ export function BoardColumn({
 
   return (
     <div
-      ref={drop}
+      ref={(node: HTMLDivElement | null) => {
+        // This callback wrapper ensures the ref assignment is type-correct.
+        // `drop` (the ConnectDropTarget) is called with the DOM node.
+        // The callback itself implicitly returns `void` because it's a block
+        // statement without an explicit return, satisfying React's RefCallback type.
+        drop(node);
+      }}
       className={`h-[calc(100vh-180px)] md:h-[calc(100vh-200px)] w-72 md:w-80 flex-shrink-0 rounded-lg p-3
                   ${isOver && canDrop ? 'bg-primary/10 ring-2 ring-primary' : 'bg-muted/30'}
                   transition-colors duration-200 ease-in-out`}

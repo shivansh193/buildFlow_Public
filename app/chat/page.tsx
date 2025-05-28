@@ -6,7 +6,6 @@ import { Card } from "../components/ui/card";
 import { ScrollArea } from "../components/ui/scroll-area";
 import Message from "../components/messages";
 import { useEffect, useRef, useState } from "react";
-import { GoogleGenerativeAI, HarmCategory, HarmBlockThreshold, ChatSession } from "@google/generative-ai";
 import { InteractionType } from "../components/messages";
 import { ChevronRight, ChevronLeft, Lightbulb, TrendingUp, Search, X, Save, RefreshCw } from "lucide-react";
 
@@ -36,35 +35,57 @@ interface ProductInfo {
   features: ProductFeature[];
 }
 
-// --- IMPORTANT SECURITY WARNING ---
-// The API Key "AIzaSy..." is visible here.
-// In a real application, this key MUST be kept secret and NOT hardcoded in client-side code.
-// Use environment variables (e.g., process.env.NEXT_PUBLIC_GEMINI_API_KEY)
-// and ensure your build process handles them correctly.
-const API_KEY = "AIzaSyADqqdP3SRbWcBg7trSXOxroRsdJDq0S7o"; // WARNING: Hardcoded API Key
+const API_KEY = process.env.NEXT_PUBLIC_PPLX_API_KEY || ""; // Keep it safe
 if (!API_KEY) {
-  console.warn("Gemini API Key is missing. Please set NEXT_PUBLIC_GEMINI_API_KEY environment variable.");
+  console.warn("Sonar API Key is missing. Please set NEXT_PUBLIC_API_KEY environment variable.");
 }
 
-const genAI = new GoogleGenerativeAI(API_KEY);
-const model = genAI.getGenerativeModel({
-  model: "gemini-1.5-flash-latest",
-});
-
-const generationConfig = {
-  temperature: 0.8,
-  topP: 0.95,
-  topK: 64,
-  maxOutputTokens: 8192,
-  // responseMimeType: "text/plain", // Let's set this per session for clarity
+const createSonarSession = async (systemPrompt: string, responseType: "text" | "json") => {
+  const res = await fetch("https://api.perplexity.ai/chat/completions", {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: "sonar-pro",
+      messages: [{ role: "system", content: systemPrompt }],
+      temperature: 0.8,
+      max_tokens: 8192,
+      stream: false,
+    }),
+  });
+  return {
+    sendMessage: async (userInput: string) => {
+      const res = await fetch("https://api.perplexity.ai/chat/completions", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: "sonar",
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: userInput }
+          ],
+          temperature: 0.8,
+          max_tokens: 8192,
+          stream: false,
+        }),
+      });
+      const data = await res.json();
+      return {
+        response: {
+          text: () => data.choices[0]?.message?.content || "",
+        },
+      };
+    },
+  };
 };
 
-const safetySettings = [
-  { category: HarmCategory.HARM_CATEGORY_HARASSMENT, threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE },
-  { category: HarmCategory.HARM_CATEGORY_HATE_SPEECH, threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE },
-  { category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT, threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE },
-  { category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT, threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE },
-];
+
+
 
 const mainChatSystemPrompt = `You are an AI brainstorming assistant helping users develop and refine product ideas. Your responses should be conversational and focused on creative exploration.
 
@@ -110,37 +131,19 @@ export default function ChatPage() {
   const [isCommitting, setIsCommitting] = useState(false); // For "Commit to DB" button
 
   // Main chat session
-  const [mainChatSession, setMainChatSession] = useState<ChatSession | null>(() => {
-    if (!API_KEY) return null;
-    try {
-      return model.startChat({
-        generationConfig: {...generationConfig, responseMimeType: "text/plain"},
-        safetySettings,
-        history: [
-          { role: "user", parts: [{ text: mainChatSystemPrompt }] },
-          { role: "model", parts: [{ text: "I'm ready to help you brainstorm and develop your product idea! What kind of product are you thinking about creating?" }] }
-        ],
-      });
-    } catch (error) {
-      console.error("Failed to initialize main chat session:", error);
-      return null;
-    }
-  });
-
-  // Right panel agent chat session
-  const [rightPanelChatSession, setRightPanelChatSession] = useState<ChatSession | null>(() => {
-    if (!API_KEY) return null;
-    try {
-      return model.startChat({
-        generationConfig: { ...generationConfig, responseMimeType: "application/json" }, // Explicitly ask for JSON
-        safetySettings,
-        history: [{ role: "user", parts: [{ text: rightPanelSystemPrompt }] }],
-      });
-    } catch (error) {
-      console.error("Failed to initialize right panel chat session:", error);
-      return null;
-    }
-  });
+  const [mainChatSession, setMainChatSession] = useState<any>(null);
+  const [rightPanelChatSession, setRightPanelChatSession] = useState<any>(null);
+  
+  useEffect(() => {
+    (async () => {
+      if (!API_KEY) return;
+      const main = await createSonarSession(mainChatSystemPrompt, "text");
+      const right = await createSonarSession(rightPanelSystemPrompt, "json");
+      setMainChatSession(main);
+      setRightPanelChatSession(right);
+    })();
+  }, []);
+  
 
   const scrollAreaRef = useRef<HTMLDivElement>(null);
 
@@ -181,7 +184,8 @@ export default function ChatPage() {
       console.log("[RightPanelAI] Sending prompt:", promptToPanelAI);
 
       const result = await rightPanelChatSession.sendMessage(promptToPanelAI);
-      const responseText = result.response.text();
+      const responseText = await result.response.text();
+      
       console.log("[RightPanelAI] Raw response text:", responseText);
 
       let jsonData;
@@ -248,8 +252,8 @@ export default function ChatPage() {
 
     try {
       const result = await mainChatSession.sendMessage(currentInputValue);
-      const aiResponse = result.response.text();
-
+      const aiResponse = await result.response.text();
+      
       const aiMessage: AppMessage = {
         id: (Date.now() + 1).toString(),
         content: aiResponse,

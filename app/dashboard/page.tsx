@@ -14,7 +14,7 @@ export default function DashboardPage() {
   useEffect(() => {
     // If AuthContext indicates user is resolved but not logged in
     if (user === null) {
-      router.push('/auth/signin'); // Or your login page
+      router.push('/auth'); // Or your login page
     }
   }, [user, router]);
 
@@ -31,7 +31,7 @@ export default function DashboardPage() {
      return ( // Or redirect as done in useEffect
         <div className="min-h-screen bg-gradient-to-br from-background via-muted/20 to-background p-6 flex flex-col items-center justify-center">
           <p className="text-muted-foreground mb-4">Please sign in to view your dashboard.</p>
-          <Button onClick={() => router.push('/auth/signin')}>Sign In</Button>
+          <Button onClick={() => router.push('/auth')}>Sign In</Button>
         </div>
      );
   }
