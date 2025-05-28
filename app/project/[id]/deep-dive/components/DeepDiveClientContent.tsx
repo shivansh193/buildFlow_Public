@@ -29,13 +29,13 @@ const IS_API_KEY_MISSING = !PPLX_API_KEY || PPLX_API_KEY === "pplx-YOUR_PERPLEXI
 const SONAR_API_URL = "https://api.perplexity.ai/chat/completions";
 
 const SONAR_GENERAL_MODEL_CONFIG = {
-  model: "sonar-small-online", // Faster, cheaper for general tasks
+  model: "sonar-deep-research", 
   temperature: 0.65,
   max_tokens: 4000, // Standard token limit for general output
 };
 
 const SONAR_DEEP_RESEARCH_MODEL_CONFIG = {
-  model: "sonar-pro", // Perplexity's most capable model for in-depth research
+  model: "sonar-deep-research", // Perplexity's most capable model for in-depth research
   temperature: 0.5,   // Lower temperature for more factual, less "creative" research
   max_tokens: 7500,   // High token limit for comprehensive research output (ensure this is within sonar-pro's limits)
 };
